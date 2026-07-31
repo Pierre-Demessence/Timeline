@@ -8,6 +8,7 @@ function makeCharacter(
   return {
     worldId: 'w1',
     name: partial.id,
+    gender: 'unknown',
     parentIds: [],
     partnerIds: [],
     ...partial,

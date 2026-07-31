@@ -1,18 +1,20 @@
 import type {
   Character,
+  Gender,
   Id,
   PersistedState,
   RelativeAnchor,
+  ThemePreference,
   TimePoint,
   World,
   WorldEvent,
 } from '../domain/types';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 const STORAGE_KEY = 'timeline.state';
 
 export function emptyState(): PersistedState {
-  return { schemaVersion: SCHEMA_VERSION, worlds: [], characters: [], events: [] };
+  return { schemaVersion: SCHEMA_VERSION, worlds: [], characters: [], events: [], theme: 'auto' };
 }
 
 export function loadState(): PersistedState {
@@ -77,6 +79,14 @@ function parseWorld(value: unknown): World | null {
   };
 }
 
+function asGender(value: unknown): Gender {
+  return value === 'male' || value === 'female' || value === 'other' ? value : 'unknown';
+}
+
+function asTheme(value: unknown): ThemePreference {
+  return value === 'light' || value === 'dark' ? value : 'auto';
+}
+
 function parseCharacter(value: unknown): Character | null {
   if (!isRecord(value)) return null;
   const id = asString(value.id);
@@ -88,6 +98,7 @@ function parseCharacter(value: unknown): Character | null {
     worldId,
     name,
     description: asString(value.description),
+    gender: asGender(value.gender),
     birth: asTimePoint(value.birth),
     death: asTimePoint(value.death),
     parentIds: asStringArray(value.parentIds),
@@ -132,5 +143,5 @@ function parseState(data: unknown): PersistedState | null {
     ? data.events.map(parseEvent).filter((e): e is WorldEvent => e !== null)
     : [];
   const activeWorldId = asString(data.activeWorldId);
-  return { schemaVersion: SCHEMA_VERSION, worlds, characters, events, activeWorldId };
+  return { schemaVersion: SCHEMA_VERSION, worlds, characters, events, activeWorldId, theme: asTheme(data.theme) };
 }

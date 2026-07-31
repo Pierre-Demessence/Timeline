@@ -57,11 +57,14 @@ Relations are stored **once** and reverse links are derived:
 - `partnerIds` is symmetric; the store keeps both sides in sync on edit.
 
 ```ts
+type Gender = 'male' | 'female' | 'other' | 'unknown';
+
 type Character = {
   id: string;
   worldId: string;
   name: string;
   description?: string;
+  gender: Gender;         // defaults to 'unknown' (migrated for pre-v2 saves)
   birth?: TimePoint;
   death?: TimePoint;
   parentIds: string[];   // 0..n (biological/step parents — no enforced max)
@@ -100,6 +103,7 @@ type PersistedState = {
   characters: Character[];
   events: WorldEvent[];
   activeWorldId?: string;
+  theme: 'light' | 'dark' | 'auto';  // UI colour scheme, defaults to 'auto'
 };
 ```
 

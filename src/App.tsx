@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { Button, Select, useMantineColorScheme } from '@mantine/core';
 import { useStore } from './store/store';
 import { selectWorldData } from './store/selectors';
 import { exportStateToJson, importStateFromJson } from './store/persistence';
 import { validateWorld } from './domain/validation';
+import type { ThemePreference } from './domain/types';
 import { WorldsView } from './views/WorldsView';
 import { EventsView } from './views/EventsView';
 import { CharactersView } from './views/CharactersView';
@@ -24,6 +26,11 @@ export function App() {
   const store = useStore();
   const [tab, setTab] = useState<Tab>('events');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { setColorScheme } = useMantineColorScheme();
+
+  useEffect(() => {
+    setColorScheme(store.state.theme);
+  }, [store.state.theme, setColorScheme]);
 
   const worldData = selectWorldData(store.state, store.state.activeWorldId);
   const diagnostics = useMemo(() => (worldData ? validateWorld(worldData) : []), [worldData]);
@@ -57,6 +64,7 @@ export function App() {
         <header className="app-header">
           <span className="brand">Timeline</span>
           <div className="spacer" />
+          <ThemeToggle theme={store.state.theme} onChange={store.setTheme} />
           <ImportExport onExport={handleExport} onPickFile={() => fileInputRef.current?.click()} />
           <HiddenFileInput inputRef={fileInputRef} onFile={handleImportFile} />
         </header>
@@ -74,22 +82,19 @@ export function App() {
     <div className="app">
       <header className="app-header">
         <span className="brand">Timeline</span>
-        <select
+        <Select
           aria-label="Active world"
+          data={store.state.worlds.map((w) => ({ value: w.id, label: w.name }))}
           value={worldData.world.id}
-          onChange={(e) => store.setActiveWorld(e.target.value)}
-          style={{ width: 'auto' }}
-        >
-          {store.state.worlds.map((w) => (
-            <option key={w.id} value={w.id}>
-              {w.name}
-            </option>
-          ))}
-        </select>
-        <button className="subtle" onClick={() => store.setActiveWorld(undefined)}>
+          onChange={(value) => value && store.setActiveWorld(value)}
+          allowDeselect={false}
+          w={200}
+        />
+        <Button variant="subtle" onClick={() => store.setActiveWorld(undefined)}>
           Manage worlds
-        </button>
+        </Button>
         <div className="spacer" />
+        <ThemeToggle theme={store.state.theme} onChange={store.setTheme} />
         <ImportExport onExport={handleExport} onPickFile={() => fileInputRef.current?.click()} />
         <HiddenFileInput inputRef={fileInputRef} onFile={handleImportFile} />
       </header>
@@ -125,9 +130,33 @@ export function App() {
 function ImportExport({ onExport, onPickFile }: { onExport: () => void; onPickFile: () => void }) {
   return (
     <div className="row">
-      <button onClick={onExport}>Export</button>
-      <button onClick={onPickFile}>Import</button>
+      <Button variant="default" onClick={onExport}>
+        Export
+      </Button>
+      <Button variant="default" onClick={onPickFile}>
+        Import
+      </Button>
     </div>
+  );
+}
+
+const THEME_CYCLE: Record<ThemePreference, { next: ThemePreference; icon: string; label: string }> = {
+  light: { next: 'dark', icon: '☀️', label: 'Light' },
+  dark: { next: 'auto', icon: '🌙', label: 'Dark' },
+  auto: { next: 'light', icon: '🌗', label: 'System' },
+};
+
+function ThemeToggle({ theme, onChange }: { theme: ThemePreference; onChange: (theme: ThemePreference) => void }) {
+  const current = THEME_CYCLE[theme];
+  return (
+    <Button
+      variant="subtle"
+      onClick={() => onChange(current.next)}
+      title={`Theme: ${current.label} (click to change)`}
+      aria-label={`Theme: ${current.label}. Click to change.`}
+    >
+      {current.icon} {current.label}
+    </Button>
   );
 }
 

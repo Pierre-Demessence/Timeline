@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Button, Checkbox, Select, Textarea, TextInput } from '@mantine/core';
 import type { RelativeDirection, WorldData, WorldEvent } from '../domain/types';
 import type { Diagnostic } from '../domain/validation';
 import { diagnosticsByEntity } from '../domain/validation';
@@ -17,9 +18,7 @@ export function EventsView({ data, diagnostics }: { data: WorldData; diagnostics
       <div className="row" style={{ marginBottom: '1rem' }}>
         <h2 style={{ margin: 0 }}>Events</h2>
         <div className="spacer" style={{ flex: 1 }} />
-        <button className="primary" onClick={() => setEditing('new')}>
-          Add event
-        </button>
+        <Button onClick={() => setEditing('new')}>Add event</Button>
       </div>
 
       {editing && (
@@ -54,15 +53,18 @@ export function EventsView({ data, diagnostics }: { data: WorldData; diagnostics
                     </div>
                   ))}
                 </div>
-                <button onClick={() => setEditing(event)}>Edit</button>
-                <button
-                  className="danger"
+                <Button variant="default" onClick={() => setEditing(event)}>
+                  Edit
+                </Button>
+                <Button
+                  variant="outline"
+                  color="red"
                   onClick={() => {
                     if (confirm(`Delete event "${event.title}"?`)) store.deleteEvent(event.id);
                   }}
                 >
                   Delete
-                </button>
+                </Button>
               </li>
             );
           })}
@@ -140,76 +142,70 @@ function EventEditor({
   return (
     <div className="panel">
       <h3>{event ? 'Edit event' : 'New event'}</h3>
-      <div className="field">
-        <label htmlFor="event-title">Title (required)</label>
-        <input id="event-title" value={title} onChange={(e) => setTitle(e.target.value)} />
-      </div>
-      <div className="field">
-        <label htmlFor="event-desc">Description</label>
-        <textarea id="event-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
-      </div>
+      <TextInput
+        label="Title (required)"
+        value={title}
+        onChange={(e) => setTitle(e.currentTarget.value)}
+        mb="sm"
+      />
+      <Textarea
+        label="Description"
+        value={description}
+        onChange={(e) => setDescription(e.currentTarget.value)}
+        autosize
+        minRows={2}
+        mb="sm"
+      />
       <div className="field-grid">
-        <div className="field">
-          <label htmlFor="event-loc">Location</label>
-          <input id="event-loc" value={location} onChange={(e) => setLocation(e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="event-abs">Absolute date (year)</label>
-          <input
-            id="event-abs"
-            type="number"
-            value={absolute}
-            onChange={(e) => setAbsolute(e.target.value)}
-          />
-        </div>
+        <TextInput
+          label="Location"
+          value={location}
+          onChange={(e) => setLocation(e.currentTarget.value)}
+        />
+        <TextInput
+          label="Absolute date (year)"
+          type="number"
+          value={absolute}
+          onChange={(e) => setAbsolute(e.currentTarget.value)}
+        />
       </div>
 
-      <div className="field">
-        <label>
-          <input
-            type="checkbox"
-            checked={hasRelative}
-            onChange={(e) => setHasRelative(e.target.checked)}
-            style={{ width: 'auto', marginRight: 6 }}
-          />
-          Date relative to another event
-        </label>
-      </div>
+      <Checkbox
+        mt="sm"
+        label="Date relative to another event"
+        checked={hasRelative}
+        onChange={(e) => setHasRelative(e.currentTarget.checked)}
+      />
 
       {hasRelative && (
-        <div className="field-grid">
-          <div className="field">
-            <label htmlFor="event-offset">Amount</label>
-            <input
-              id="event-offset"
-              type="number"
-              min={0}
-              value={offset}
-              onChange={(e) => setOffset(e.target.value)}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="event-dir">Direction</label>
-            <select
-              id="event-dir"
-              value={direction}
-              onChange={(e) => setDirection(e.target.value as RelativeDirection)}
-            >
-              <option value="after">after</option>
-              <option value="before">before</option>
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="event-anchor">Anchor event</label>
-            <select id="event-anchor" value={anchorId} onChange={(e) => setAnchorId(e.target.value)}>
-              <option value="">— select —</option>
-              {otherEvents.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.title}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="field-grid" style={{ marginTop: '0.75rem' }}>
+          <TextInput
+            label="Amount"
+            type="number"
+            min={0}
+            value={offset}
+            onChange={(e) => setOffset(e.currentTarget.value)}
+          />
+          <Select
+            label="Direction"
+            data={[
+              { value: 'after', label: 'after' },
+              { value: 'before', label: 'before' },
+            ]}
+            value={direction}
+            onChange={(value) => setDirection((value as RelativeDirection) ?? 'after')}
+            allowDeselect={false}
+          />
+          <Select
+            label="Anchor event"
+            data={otherEvents.map((e) => ({ value: e.id, label: e.title }))}
+            value={anchorId || null}
+            onChange={(value) => setAnchorId(value ?? '')}
+            placeholder="— select —"
+            searchable
+            clearable
+            nothingFoundMessage="No match"
+          />
         </div>
       )}
 
@@ -221,10 +217,10 @@ function EventEditor({
       )}
 
       <div className="actions">
-        <button className="primary" onClick={handleSave}>
-          Save
-        </button>
-        <button onClick={onClose}>Cancel</button>
+        <Button onClick={handleSave}>Save</Button>
+        <Button variant="default" onClick={onClose}>
+          Cancel
+        </Button>
       </div>
     </div>
   );

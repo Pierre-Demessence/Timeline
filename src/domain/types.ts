@@ -15,11 +15,14 @@ export type World = {
   updatedAt: number;
 };
 
+export type Gender = 'male' | 'female' | 'other' | 'unknown';
+
 export type Character = {
   id: Id;
   worldId: Id;
   name: string;
   description?: string;
+  gender: Gender;
   birth?: TimePoint;
   death?: TimePoint;
   parentIds: Id[];
@@ -44,12 +47,15 @@ export type WorldEvent = {
   relativeTo?: RelativeAnchor;
 };
 
+export type ThemePreference = 'light' | 'dark' | 'auto';
+
 export type PersistedState = {
   schemaVersion: number;
   worlds: World[];
   characters: Character[];
   events: WorldEvent[];
   activeWorldId?: Id;
+  theme: ThemePreference;
 };
 
 /** All entities belonging to a single world, sliced from the full state. */

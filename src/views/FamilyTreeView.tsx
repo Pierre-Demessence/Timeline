@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { WorldData } from '../domain/types';
+import { Select } from '@mantine/core';
+import type { Gender, WorldData } from '../domain/types';
 import { buildFamilyGraph, type FamilyNode } from '../domain/family';
 
 const NODE_W = 150;
@@ -7,6 +8,13 @@ const NODE_H = 46;
 const GAP_X = 40;
 const GAP_Y = 70;
 const MARGIN = 30;
+
+const GENDER_COLOR: Record<Gender, string> = {
+  male: '#4f7cff',
+  female: '#e06bb0',
+  other: '#8a63d2',
+  unknown: 'var(--border)',
+};
 
 export function FamilyTreeView({ data }: { data: WorldData }) {
   const [selectedId, setSelectedId] = useState<string>('');
@@ -60,18 +68,16 @@ export function FamilyTreeView({ data }: { data: WorldData }) {
         <label htmlFor="family-select" style={{ margin: 0 }}>
           Character:
         </label>
-        <select
+        <Select
           id="family-select"
-          value={activeId}
-          onChange={(e) => setSelectedId(e.target.value)}
-          style={{ width: 'auto' }}
-        >
-          {data.characters.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+          aria-label="Character"
+          data={data.characters.map((c) => ({ value: c.id, label: c.name }))}
+          value={activeId || null}
+          onChange={(value) => value && setSelectedId(value)}
+          allowDeselect={false}
+          searchable
+          w={220}
+        />
       </div>
 
       <div className="diagram">
@@ -120,8 +126,8 @@ export function FamilyTreeView({ data }: { data: WorldData }) {
                   height={NODE_H}
                   rx={8}
                   fill={isSelected ? 'var(--primary)' : 'var(--surface)'}
-                  stroke={isSelected ? 'var(--primary)' : 'var(--border)'}
-                  strokeWidth={isSelected ? 2 : 1}
+                  stroke={isSelected ? 'var(--primary)' : GENDER_COLOR[node.character.gender]}
+                  strokeWidth={isSelected ? 2 : 1.5}
                   style={{ cursor: 'pointer' }}
                   onClick={() => setSelectedId(node.character.id)}
                 />
@@ -131,7 +137,7 @@ export function FamilyTreeView({ data }: { data: WorldData }) {
                   textAnchor="middle"
                   fontSize={13}
                   fontWeight={600}
-                  fill={isSelected ? '#fff' : 'var(--text)'}
+                  className={isSelected ? 'node-label selected' : 'node-label'}
                   style={{ pointerEvents: 'none' }}
                 >
                   {node.character.name}
@@ -142,7 +148,8 @@ export function FamilyTreeView({ data }: { data: WorldData }) {
         </svg>
       </div>
       <p className="muted" style={{ marginTop: '0.5rem' }}>
-        Solid lines are parent → child. Dashed lines are partners. Click a box to focus that character.
+        Solid lines are parent → child. Dashed lines are partners. Box colour shows gender
+        (blue male, pink female, purple other). Click a box to focus that character.
       </p>
     </div>
   );

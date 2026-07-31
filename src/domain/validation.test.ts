@@ -5,7 +5,7 @@ import { validateWorld } from './validation';
 const world: World = { id: 'w1', name: 'Test', createdAt: 0, updatedAt: 0 };
 
 function makeCharacter(partial: Partial<Character> & Pick<Character, 'id'>): Character {
-  return { worldId: 'w1', name: partial.id, parentIds: [], partnerIds: [], ...partial };
+  return { worldId: 'w1', name: partial.id, gender: 'unknown', parentIds: [], partnerIds: [], ...partial };
 }
 
 function makeData(characters: Character[], events: WorldEvent[] = []): WorldData {

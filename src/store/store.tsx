@@ -11,6 +11,7 @@ import type {
   Character,
   Id,
   PersistedState,
+  ThemePreference,
   World,
   WorldEvent,
 } from '../domain/types';
@@ -31,6 +32,7 @@ export type Store = {
   addEvent: (worldId: Id, input: EventInput) => WorldEvent;
   updateEvent: (event: WorldEvent) => void;
   deleteEvent: (id: Id) => void;
+  setTheme: (theme: ThemePreference) => void;
   replaceState: (state: PersistedState) => void;
 };
 
@@ -168,6 +170,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState(next);
   }, []);
 
+  const setTheme = useCallback((theme: ThemePreference) => {
+    setState((prev) => ({ ...prev, theme }));
+  }, []);
+
   const store = useMemo<Store>(
     () => ({
       state,
@@ -181,6 +187,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addEvent,
       updateEvent,
       deleteEvent,
+      setTheme,
       replaceState,
     }),
     [
@@ -195,6 +202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addEvent,
       updateEvent,
       deleteEvent,
+      setTheme,
       replaceState,
     ],
   );

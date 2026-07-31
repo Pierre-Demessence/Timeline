@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button, TextInput } from '@mantine/core';
 import { useStore } from '../store/store';
 
 export function WorldsView() {
@@ -20,17 +21,15 @@ export function WorldsView() {
           Each world is a separate universe or save with its own events and characters.
         </p>
         <div className="row">
-          <input
+          <TextInput
             aria-label="New world name"
             placeholder="New world name…"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setName(e.currentTarget.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-            style={{ maxWidth: 320 }}
+            style={{ maxWidth: 320, flex: 1 }}
           />
-          <button className="primary" onClick={handleCreate}>
-            Create world
-          </button>
+          <Button onClick={handleCreate}>Create world</Button>
         </div>
       </div>
 
@@ -49,19 +48,19 @@ export function WorldsView() {
                     {eventCount} event(s) · {characterCount} character(s)
                   </div>
                 </div>
-                <button className="primary" onClick={() => store.setActiveWorld(world.id)}>
-                  Open
-                </button>
-                <button
+                <Button onClick={() => store.setActiveWorld(world.id)}>Open</Button>
+                <Button
+                  variant="default"
                   onClick={() => {
                     const next = prompt('Rename world', world.name);
                     if (next && next.trim()) store.updateWorld(world.id, { name: next.trim() });
                   }}
                 >
                   Rename
-                </button>
-                <button
-                  className="danger"
+                </Button>
+                <Button
+                  variant="outline"
+                  color="red"
                   onClick={() => {
                     if (confirm(`Delete "${world.name}" and all its data? This cannot be undone.`)) {
                       store.deleteWorld(world.id);
@@ -69,7 +68,7 @@ export function WorldsView() {
                   }}
                 >
                   Delete
-                </button>
+                </Button>
               </li>
             );
           })}
