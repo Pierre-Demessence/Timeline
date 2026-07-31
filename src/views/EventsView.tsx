@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Button, Checkbox, Select, Textarea, TextInput } from '@mantine/core';
+import { useMemo, useRef, useState } from 'react';
+import { Button, Checkbox, Modal, Select, Textarea, TextInput } from '@mantine/core';
 import type { RelativeDirection, WorldData, WorldEvent } from '../domain/types';
 import type { Diagnostic } from '../domain/validation';
 import { diagnosticsByEntity } from '../domain/validation';
@@ -10,6 +10,9 @@ import { parseOptionalTimePoint, timePointToInput } from './helpers';
 export function EventsView({ data, diagnostics }: { data: WorldData; diagnostics: Diagnostic[] }) {
   const store = useStore();
   const [editing, setEditing] = useState<WorldEvent | 'new' | null>(null);
+  const lastEditing = useRef<WorldEvent | 'new'>('new');
+  if (editing !== null) lastEditing.current = editing;
+  const modalEditing = editing ?? lastEditing.current;
   const byEntity = useMemo(() => diagnosticsByEntity(diagnostics), [diagnostics]);
   const resolutions = useMemo(() => resolveEventDates(data.events), [data.events]);
 
@@ -21,13 +24,19 @@ export function EventsView({ data, diagnostics }: { data: WorldData; diagnostics
         <Button onClick={() => setEditing('new')}>Add event</Button>
       </div>
 
-      {editing && (
+      <Modal
+        opened={editing !== null}
+        onClose={() => setEditing(null)}
+        title={modalEditing === 'new' ? 'New event' : 'Edit event'}
+        size="lg"
+      >
         <EventEditor
+          key={modalEditing === 'new' ? 'new' : modalEditing.id}
           data={data}
-          event={editing === 'new' ? null : editing}
+          event={modalEditing === 'new' ? null : modalEditing}
           onClose={() => setEditing(null)}
         />
-      )}
+      </Modal>
 
       {data.events.length === 0 ? (
         <div className="empty">No events yet.</div>
@@ -140,8 +149,7 @@ function EventEditor({
   const conflict = preview?.issues.find((i) => i.kind === 'conflict');
 
   return (
-    <div className="panel">
-      <h3>{event ? 'Edit event' : 'New event'}</h3>
+    <>
       <TextInput
         label="Title (required)"
         value={title}
@@ -222,6 +230,6 @@ function EventEditor({
           Cancel
         </Button>
       </div>
-    </div>
+    </>
   );
 }

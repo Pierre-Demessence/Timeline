@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Button, MultiSelect, Select, Textarea, TextInput } from '@mantine/core';
+import { useMemo, useRef, useState } from 'react';
+import { Button, Modal, MultiSelect, Select, Textarea, TextInput } from '@mantine/core';
 import type { Character, Gender, WorldData } from '../domain/types';
 import type { Diagnostic } from '../domain/validation';
 import { diagnosticsByEntity } from '../domain/validation';
@@ -27,6 +27,9 @@ export function CharactersView({ data, diagnostics }: { data: WorldData; diagnos
   const store = useStore();
   const [editing, setEditing] = useState<Character | 'new' | null>(null);
   const [search, setSearch] = useState('');
+  const lastEditing = useRef<Character | 'new'>('new');
+  if (editing !== null) lastEditing.current = editing;
+  const modalEditing = editing ?? lastEditing.current;
   const byEntity = useMemo(() => diagnosticsByEntity(diagnostics), [diagnostics]);
   const nameOf = useMemo(
     () => new Map(data.characters.map((c) => [c.id, c.name])),
@@ -49,13 +52,19 @@ export function CharactersView({ data, diagnostics }: { data: WorldData; diagnos
         <Button onClick={() => setEditing('new')}>Add character</Button>
       </div>
 
-      {editing && (
+      <Modal
+        opened={editing !== null}
+        onClose={() => setEditing(null)}
+        title={modalEditing === 'new' ? 'New character' : 'Edit character'}
+        size="lg"
+      >
         <CharacterEditor
+          key={modalEditing === 'new' ? 'new' : modalEditing.id}
           data={data}
-          character={editing === 'new' ? null : editing}
+          character={modalEditing === 'new' ? null : modalEditing}
           onClose={() => setEditing(null)}
         />
-      )}
+      </Modal>
 
       {data.characters.length === 0 ? (
         <div className="empty">No characters yet.</div>
@@ -175,8 +184,7 @@ function CharacterEditor({
   }
 
   return (
-    <div className="panel">
-      <h3>{character ? 'Edit character' : 'New character'}</h3>
+    <>
       <TextInput
         label="Name (required)"
         value={name}
@@ -244,6 +252,6 @@ function CharacterEditor({
           Cancel
         </Button>
       </div>
-    </div>
+    </>
   );
 }
