@@ -1,0 +1,80 @@
+import { useState } from 'react';
+import { useStore } from '../store/store';
+
+export function WorldsView() {
+  const store = useStore();
+  const [name, setName] = useState('');
+
+  function handleCreate() {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    store.createWorld(trimmed);
+    setName('');
+  }
+
+  return (
+    <div>
+      <div className="panel">
+        <h2>Worlds</h2>
+        <p className="muted">
+          Each world is a separate universe or save with its own events and characters.
+        </p>
+        <div className="row">
+          <input
+            aria-label="New world name"
+            placeholder="New world name…"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
+            style={{ maxWidth: 320 }}
+          />
+          <button className="primary" onClick={handleCreate}>
+            Create world
+          </button>
+        </div>
+      </div>
+
+      {store.state.worlds.length === 0 ? (
+        <div className="empty">No worlds yet. Create your first one above.</div>
+      ) : (
+        <ul className="list">
+          {store.state.worlds.map((world) => {
+            const characterCount = store.state.characters.filter((c) => c.worldId === world.id).length;
+            const eventCount = store.state.events.filter((e) => e.worldId === world.id).length;
+            return (
+              <li key={world.id} className="list-item">
+                <div className="grow">
+                  <strong>{world.name}</strong>
+                  <div className="muted">
+                    {eventCount} event(s) · {characterCount} character(s)
+                  </div>
+                </div>
+                <button className="primary" onClick={() => store.setActiveWorld(world.id)}>
+                  Open
+                </button>
+                <button
+                  onClick={() => {
+                    const next = prompt('Rename world', world.name);
+                    if (next && next.trim()) store.updateWorld(world.id, { name: next.trim() });
+                  }}
+                >
+                  Rename
+                </button>
+                <button
+                  className="danger"
+                  onClick={() => {
+                    if (confirm(`Delete "${world.name}" and all its data? This cannot be undone.`)) {
+                      store.deleteWorld(world.id);
+                    }
+                  }}
+                >
+                  Delete
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
